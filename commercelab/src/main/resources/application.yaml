@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: commercelab
+  profiles:
+    default: dev
+
+
+server:
+  port: 9080
+
+logging:
+  level:
+    com.commercelab: INFO

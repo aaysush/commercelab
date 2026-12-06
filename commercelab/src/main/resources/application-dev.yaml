@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: commercelab
+ 
+
+
+server:
+  port: 9081
+
+logging:
+  level:
+    com.commercelab: DEBUG
