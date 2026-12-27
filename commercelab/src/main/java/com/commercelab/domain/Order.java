@@ -2,6 +2,7 @@ package com.commercelab.domain;
 import java.math.BigDecimal;
 import java.util.*;
 
+
 public class Order {
 
     private final List<OrderItem> items = new ArrayList<>();
@@ -35,8 +36,8 @@ public class Order {
         .reduce(new Money(BigDecimal.ZERO),Money::add);
 
         if ((value.getAmount()).compareTo(BigDecimal.ZERO) >0    ){
-            return value;} 
-        else{
+            return value;
+        }else{
             throw new RuntimeException("Need to add products in Order");
         }
     }
@@ -57,7 +58,30 @@ public class Order {
         }else{
             throw new InvalidStatusTransitionException("Cannot move from " + status + " to " + next);
         }
+    }
+
+    public Money totalAfter(DiscountPolicy policy) {
+        
+        if (policy == null){
+            throw new IllegalArgumentException("policy is null");
+        }
+
+        return policy.apply(total());
+}
+
+    public List<OrderItem> itemsSortedByTotal(){
+
+        return 
+        this.items.stream()
+        .sorted(
+            Comparator.<OrderItem,BigDecimal>comparing(item -> item.lineTotal().getAmount())
+            .reversed()
+            .thenComparing(OrderItem::getName)
+               )
+        .toList();
+
 
     }
+
 
 }

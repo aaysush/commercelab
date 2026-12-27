@@ -152,16 +152,16 @@ Build command (always):
 
 - [X] `Product` with validation, `equals`/`hashCode` on SKU, test
 - [X] `PaymentStatus`, `FulfilmentStatus` enums with tests
-- [ ] `Money`: add `equals`, `hashCode`, `toString`, `isGreaterThan`, `subtract` (no negatives)
-- [ ] `OrderItem`: snapshot of SKU, name, unit price, quantity; `lineTotal()`
-- [ ] `Order`: `List<OrderItem>`, `addItem`, `total()` using a Stream `reduce`, `findItem(sku)` returning `Optional`
-- [ ] `Order` status moves through enum rules; illegal move throws `InvalidStatusTransitionException`
-- [ ] `Payment`: INITIATED → OTP_PENDING → SUCCESS / FAILED, idempotency key, attempt counter
-- [ ] `User` with `Set<Role>` (`EnumSet`), `Address` as a `record`
-- [ ] `Cart`: `Map<String, Integer>` (SKU → quantity), merge on add, remove on zero
-- [ ] Strategy pattern: `DiscountPolicy` interface, `PercentageDiscount`, `FlatDiscount`
-- [ ] Sort order items with a `Comparator` (by line total, then name)
-- [ ] Mini exercises (outside `domain`, in tests): `Deque`, generics with a bounded type, varargs
+- [X] `Money`: add `equals`, `hashCode`, `toString`, `isGreaterThan`, `subtract` (no negatives)
+- [X] `OrderItem`: snapshot of SKU, name, unit price, quantity; `lineTotal()`
+- [X] `Order`: `List<OrderItem>`, `addItem`, `total()` using a Stream `reduce`, `findItem(sku)` returning `Optional`
+- [X] `Order` status moves through enum rules; illegal move throws `InvalidStatusTransitionException`
+- [X] `Payment`: INITIATED → OTP_PENDING → SUCCESS / FAILED, idempotency key, attempt counter
+- [X] `User` with `Set<Role>` (`EnumSet`), `Address` as a `record`
+- [X] `Cart`: `Map<String, Integer>` (SKU → quantity), merge on add, remove on zero
+- [X] Strategy pattern: `DiscountPolicy` interface, `PercentageDiscount`, `FlatDiscount`
+- [X] Sort order items with a `Comparator` (by line total, then name)
+- [X] Mini exercises (outside `domain`, in tests): `Deque`, generics with a bounded type, varargs
 
 **Technical activities.** Encapsulation, immutability, interfaces, enums with
 behaviour, records, collections, Streams, Optional, custom exceptions, JUnit 5.

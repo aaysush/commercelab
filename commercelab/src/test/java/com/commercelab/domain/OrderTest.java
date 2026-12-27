@@ -197,4 +197,102 @@ public class OrderTest {
         assertEquals("Cannot move from DELIVERED to PACKED", e.getMessage());
         assertTrue(e instanceof RuntimeException);
     }
+
+    // ---------- totalAfter (Strategy pattern) ----------
+
+    // Order is 2 x 499 + 1 x 999 = 1997.00. 10% off = 1797.30.
+    @Test
+    void totalAfterAppliesAPercentageDiscount() {
+        Order order = new Order();
+        order.addItem(item("SHIRT-1", "499", 2));
+        order.addItem(item("JEANS-1", "999", 1));
+
+        assertEquals(money("1797.30"), order.totalAfter(new PercentageDiscount(new BigDecimal("10"))));
+    }
+
+    // Same method, a different policy class: 1997.00 - 150 = 1847.00.
+    @Test
+    void totalAfterAppliesAFlatDiscount() {
+        Order order = new Order();
+        order.addItem(item("SHIRT-1", "499", 2));
+        order.addItem(item("JEANS-1", "999", 1));
+
+        assertEquals(money("1847"), order.totalAfter(new FlatDiscount(new BigDecimal("150"))));
+    }
+
+    @Test
+    void totalAfterWithNullPolicyIsRejected() {
+        Order order = new Order();
+        order.addItem(item("SHIRT-1", "499", 1));
+        assertThrows(IllegalArgumentException.class, () -> order.totalAfter(null));
+    }
+
+    // totalAfter does not change the order itself.
+    @Test
+    void totalAfterDoesNotChangeTheOrderTotal() {
+        Order order = new Order();
+        order.addItem(item("SHIRT-1", "499", 2));
+        order.totalAfter(new PercentageDiscount(new BigDecimal("50")));
+        assertEquals(money("998"), order.total());
+    }
+
+    // ---------- itemsSortedByTotal (Comparator) ----------
+
+    // Totals: A = 100, B = 300, C = 200. Biggest first: B, C, A.
+    @Test
+    void itemsAreSortedByLineTotalBiggestFirst() {
+        Order order = new Order();
+        order.addItem(new OrderItem("A", "Alpha", money("100"), 1));
+        order.addItem(new OrderItem("B", "Beta", money("300"), 1));
+        order.addItem(new OrderItem("C", "Gamma", money("200"), 1));
+
+        var sorted = order.itemsSortedByTotal();
+
+        assertEquals("B", sorted.get(0).getSku());
+        assertEquals("C", sorted.get(1).getSku());
+        assertEquals("A", sorted.get(2).getSku());
+    }
+
+    // Line total counts quantity: 3 x 100 = 300 beats 1 x 250 = 250.
+    @Test
+    void sortingUsesQuantityTimesPrice() {
+        Order order = new Order();
+        order.addItem(new OrderItem("CHEAP", "Cheap but many", money("100"), 3));
+        order.addItem(new OrderItem("PRICY", "Pricy but one", money("250"), 1));
+
+        assertEquals("CHEAP", order.itemsSortedByTotal().get(0).getSku());
+    }
+
+    // Tie on total (both 200): the name decides, A to Z. Only the FIRST rule is reversed.
+    @Test
+    void equalTotalsAreSortedByNameAToZ() {
+        Order order = new Order();
+        order.addItem(new OrderItem("Z", "Zebra", money("200"), 1));
+        order.addItem(new OrderItem("A", "Apple", money("200"), 1));
+        order.addItem(new OrderItem("M", "Mango", money("200"), 1));
+
+        var sorted = order.itemsSortedByTotal();
+
+        assertEquals("Apple", sorted.get(0).getName());
+        assertEquals("Mango", sorted.get(1).getName());
+        assertEquals("Zebra", sorted.get(2).getName());
+    }
+
+    @Test
+    void sortingAnEmptyOrderGivesAnEmptyList() {
+        assertTrue(new Order().itemsSortedByTotal().isEmpty());
+    }
+
+    // Sorting returns a new list; the order's own list keeps the insertion order.
+    @Test
+    void sortingDoesNotChangeTheOriginalOrder() {
+        Order order = new Order();
+        order.addItem(new OrderItem("A", "Alpha", money("100"), 1));
+        order.addItem(new OrderItem("B", "Beta", money("300"), 1));
+
+        order.itemsSortedByTotal();
+
+        assertEquals("A", order.getOrderItems().get(0).getSku());
+        assertEquals("B", order.getOrderItems().get(1).getSku());
+    }
 }
